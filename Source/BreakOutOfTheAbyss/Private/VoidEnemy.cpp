@@ -14,7 +14,7 @@ void AVoidEnemy::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
 
     const AAbyssGameState* GS = GetWorld()->GetGameState<AAbyssGameState>();
-    if (!GS || GS->Phase == EAbyssGamePhase::GameOver) return;   // FIX: freeze on game over
+    if (!GS || GS->Phase == EAbyssGamePhase::GameOver) return;   // freeze on game over
 
     ACompanion* Target = nullptr;
     float BestDistSq = TNumericLimits<float>::Max();
@@ -22,7 +22,7 @@ void AVoidEnemy::Tick(float DeltaSeconds)
     for (ACompanion* Candidate : { GS->Hornet.Get(), GS->Lace.Get() })
     {
         if (!IsValid(Candidate) || Candidate->Health <= 0) continue;
-        const float DistSq = FVector::DistSquared(GetActorLocation(), Candidate->GetActorLocation());
+        const float DistSq = static_cast<float>(FVector::DistSquared(GetActorLocation(), Candidate->GetActorLocation()));
         if (DistSq < BestDistSq)
         {
             BestDistSq = DistSq;
@@ -43,4 +43,10 @@ void AVoidEnemy::Tick(float DeltaSeconds)
 void AVoidEnemy::TakeHit()
 {
     Destroy();
+}
+
+bool AVoidEnemy::IsHitBySphere(const FVector& Center, float Radius) const
+{
+    const float R = Radius + 50.f;   // 50 = rough size of the placeholder enemy
+    return FVector::DistSquared(GetActorLocation(), Center) <= static_cast<double>(R) * R;
 }

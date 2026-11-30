@@ -14,6 +14,11 @@ public:
 
     virtual void Tick(float DeltaSeconds) override;
 
+    // Called when the Knight hits this enemy. One hit destroys it (child classes may play a death first).
     UFUNCTION(BlueprintCallable, Category="Enemy")
-    void TakeHit();
+    virtual void TakeHit();
+
+    // True if this enemy touches the given sphere. Used by the Knight's attacks.
+    // Default: a simple sphere around the actor. Child classes with a different shape override it.
+    virtual bool IsHitBySphere(const FVector& Center, float Radius) const;
 };

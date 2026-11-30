@@ -1,6 +1,7 @@
 #include "HazardSpawner.h"
 #include "Obstacle.h"
 #include "VoidEnemy.h"
+#include "VoidTentacleEnemy.h"
 #include "AbyssGameState.h"
 #include "AbyssConfig.h"
 #include "TimerManager.h"
@@ -84,9 +85,30 @@ void AHazardSpawner::SpawnEnemy()
     const float SideY = (GS && GS->Config) ? GS->Config->EnemySpawnY : 780.f;
     const float MinZ = (GS && GS->Config) ? GS->Config->KnightMinZ : -250.f;
     const float MaxZ = (GS && GS->Config) ? GS->Config->KnightMaxZ : 350.f;
-    const float Side = FMath::RandBool() ? 1.f : -1.f;
-    const FVector Location(0.f, Side * SideY, FMath::FRandRange(MinZ, MaxZ));
-    GetWorld()->SpawnActor<AVoidEnemy>(EnemyClass, Location, FRotator::ZeroRotator);
+    const float SideSign = FMath::RandBool() ? 1.f : -1.f;
+    const FVector Location(0.f, SideSign * SideY, FMath::FRandRange(MinZ, MaxZ));
+
+    if (EnemyClass->IsChildOf(AVoidTentacleEnemy::StaticClass()))
+    {
+        // Right side of the screen (+Y) -> tentacle comes from the right, and the other way round.
+        SpawnTentacle(Location, SideSign > 0.f ? EVoidTentacleSide::Right : EVoidTentacleSide::Left, TentacleSize);
+    }
+    else
+    {
+        GetWorld()->SpawnActor<AVoidEnemy>(EnemyClass, Location, FRotator::ZeroRotator);
+    }
 
     ScheduleEnemy();
+}
+
+AVoidTentacleEnemy* AHazardSpawner::SpawnTentacle(FVector Location, EVoidTentacleSide Side, float Size)
+{
+    if (!EnemyClass || !EnemyClass->IsChildOf(AVoidTentacleEnemy::StaticClass()))
+    {
+        UE_LOG(LogTemp, Warning, TEXT("HazardSpawner::SpawnTentacle: EnemyClass is not a VoidTentacleEnemy Blueprint."));
+        return nullptr;
+    }
+
+    const TSubclassOf<AVoidTentacleEnemy> TentacleClass(EnemyClass.Get());
+    return AVoidTentacleEnemy::SpawnTentacle(this, TentacleClass, Location, Side, Size);
 }

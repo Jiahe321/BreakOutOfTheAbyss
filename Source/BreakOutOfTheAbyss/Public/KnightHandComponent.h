@@ -25,13 +25,17 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Hand")
     TObjectPtr<ACompanion> HeldCompanion;
 
-    // FIX: the companion that belongs to this hand. Never cleared, so we can catch her later.
+    // The companion that belongs to this hand. Never cleared, so we can catch her later.
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Hand")
     TObjectPtr<ACompanion> OwnedCompanion;
 
-    // Seconds the key has been held (updated when the key is released, for HUD use if wanted).
+    // Seconds the key was held on the last throw.
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Hand")
     float ChargeTime = 0.f;
+
+    // Draws a red sphere for a moment when the side attack is used (there is no attack animation yet).
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Hand")
+    bool bShowAttackDebug = true;
 
     UFUNCTION(BlueprintCallable, Category="Hand")
     void SetCompanion(ACompanion* Companion);
@@ -45,10 +49,12 @@ public:
     UFUNCTION(BlueprintCallable, Category="Hand")
     bool TryCatch();
 
+    // Side attack: hits every enemy inside the attack sphere. Only works when the hand is empty.
     UFUNCTION(BlueprintCallable, Category="Hand")
     void TrySideAttack(float CurrentTime);
 
 protected:
     // World time when the key was pressed (charge = now - this).
     float ChargeStartTime = 0.f;
+    float LastAttackTime = -1000.f;
 };
