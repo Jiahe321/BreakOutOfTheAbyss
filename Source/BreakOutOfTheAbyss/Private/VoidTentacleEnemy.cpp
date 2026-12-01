@@ -174,6 +174,21 @@ bool AVoidTentacleEnemy::IsHitBySphere(const FVector& Center, float Radius) cons
     return false;
 }
 
+bool AVoidTentacleEnemy::IsHitByBox(const FBox& Box) const
+{
+    if (TentacleState == EVoidTentacleState::Dying) return false;
+    if (SegCenters.Num() == 0) return Super::IsHitByBox(Box);
+
+    for (int32 i = 0; i < SegCenters.Num(); ++i)
+    {
+        if (Box.ExpandBy(SegRadii[i]).IsInside(SegCenters[i]))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 // ------------------------------------------------------------------ state machine
 
 void AVoidTentacleEnemy::Tick(float DeltaSeconds)

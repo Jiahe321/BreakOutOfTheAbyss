@@ -81,6 +81,8 @@ public:
     virtual void TakeHit() override;
     // True if any part of the tentacle touches the sphere (used by the Knight's side attack).
     virtual bool IsHitBySphere(const FVector& Center, float Radius) const override;
+    // True if any part of the tentacle touches the box (used by the shriek).
+    virtual bool IsHitByBox(const FBox& Box) const override;
 
     // ---------- Size ----------
     // Used when the tentacle is NOT created through SpawnTentacle / ConfigureTentacle (e.g. placed in the level).
@@ -123,7 +125,7 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Attack") float AimTrackSpeed = 4.f;      // how fast it follows the target while curling
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Attack") float HitRadius = 24.f;         // thickness of the damage zone
     // After this many strikes the tentacle pulls back and is destroyed. 0 = never leaves.
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Attack") int32 AttacksBeforeLeaving = 2;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Attack") int32 AttacksBeforeLeaving = 3;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Attack") float LeaveTime = 0.6f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Attack") float DeathTime = 0.2f;
 

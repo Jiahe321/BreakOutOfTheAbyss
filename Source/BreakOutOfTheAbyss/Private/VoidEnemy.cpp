@@ -1,12 +1,35 @@
 #include "VoidEnemy.h"
 #include "AbyssGameState.h"
-#include "AbyssConfig.h"
 #include "Companion.h"
+#include "Components/BoxComponent.h"
 #include "Engine/World.h"
 
 AVoidEnemy::AVoidEnemy()
 {
     PrimaryActorTick.bCanEverTick = true;
+
+    // Matches a Sphere mesh at scale 0.8 (radius 40). Child classes may change it.
+    Collision->InitBoxExtent(FVector(40.f, 40.f, 40.f));
+}
+
+void AVoidEnemy::BeginPlay()
+{
+    Super::BeginPlay();
+
+    // Spawned on the left half of the screen (Y < 0) -> "from the left".
+    bFromLeft = GetActorLocation().Y < 0.0;
+}
+
+ACompanion* AVoidEnemy::FindChaseTarget(const AAbyssGameState& GS) const
+{
+    // Left spawn -> Hornet, right spawn -> Lace (swap with bLeftTargetsHornet).
+    const bool bWantsHornet = (bFromLeft == bLeftTargetsHornet);
+    ACompanion* Primary = bWantsHornet ? GS.Hornet.Get() : GS.Lace.Get();
+    ACompanion* Other = bWantsHornet ? GS.Lace.Get() : GS.Hornet.Get();
+
+    if (IsValid(Primary) && Primary->Health > 0) return Primary;
+    if (IsValid(Other) && Other->Health > 0) return Other;   // the chosen one is gone: go for the other
+    return nullptr;
 }
 
 void AVoidEnemy::Tick(float DeltaSeconds)
@@ -16,27 +39,26 @@ void AVoidEnemy::Tick(float DeltaSeconds)
     const AAbyssGameState* GS = GetWorld()->GetGameState<AAbyssGameState>();
     if (!GS || GS->Phase == EAbyssGamePhase::GameOver) return;   // freeze on game over
 
-    ACompanion* Target = nullptr;
-    float BestDistSq = TNumericLimits<float>::Max();
+    ACompanion* Target = FindChaseTarget(*GS);
+    if (!Target) return;
 
-    for (ACompanion* Candidate : { GS->Hornet.Get(), GS->Lace.Get() })
+    FVector ToTarget = Target->GetActorLocation() - GetActorLocation();
+    ToTarget.X = 0.0;   // stay in the game plane
+    const double Dist = ToTarget.Size();
+
+    if (bDieOnContact && Dist <= ContactDistance)
     {
-        if (!IsValid(Candidate) || Candidate->Health <= 0) continue;
-        const float DistSq = static_cast<float>(FVector::DistSquared(GetActorLocation(), Candidate->GetActorLocation()));
-        if (DistSq < BestDistSq)
-        {
-            BestDistSq = DistSq;
-            Target = Candidate;
-        }
+        Target->TakeVoidDamage(Damage);   // ignored by the companion while she is invulnerable
+        Destroy();
+        return;
     }
 
-    if (Target)
+    const float Difficulty = FMath::Max(GS->GetDifficulty(), 1.f);
+    const double Speed = ChaseSpeed * (1.f + (Difficulty - 1.f) * SpeedPerDifficulty);
+    if (Dist > 1.0)
     {
-        FVector Direction = Target->GetActorLocation() - GetActorLocation();
-        Direction.X = 0.f;
-        Direction = Direction.GetSafeNormal();
-        const float Speed = GS->Config ? GS->Config->EnemyBaseSpeed * GS->GetDifficulty() : 220.f;
-        AddActorWorldOffset(Direction * Speed * DeltaSeconds);
+        const double Step = FMath::Min(Speed * DeltaSeconds, Dist);   // never overshoot
+        AddActorWorldOffset(ToTarget / Dist * Step);
     }
 }
 
@@ -47,6 +69,11 @@ void AVoidEnemy::TakeHit()
 
 bool AVoidEnemy::IsHitBySphere(const FVector& Center, float Radius) const
 {
-    const float R = Radius + 50.f;   // 50 = rough size of the placeholder enemy
-    return FVector::DistSquared(GetActorLocation(), Center) <= static_cast<double>(R) * R;
+    const double R = static_cast<double>(Radius) + KnightHitRadius;
+    return FVector::DistSquared(GetActorLocation(), Center) <= R * R;
+}
+
+bool AVoidEnemy::IsHitByBox(const FBox& Box) const
+{
+    return Box.ExpandBy(KnightHitRadius).IsInside(GetActorLocation());
 }

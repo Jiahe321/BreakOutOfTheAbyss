@@ -17,6 +17,7 @@
 #include "Engine/LocalPlayer.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Animation/AnimMontage.h"
+#include "AbyssCombatLibrary.h"
 
 AKnightCharacter::AKnightCharacter()
 {
@@ -208,14 +209,28 @@ void AKnightCharacter::ShriekUp()
 {
     if (!IsPlaying() || IsShrieking() || !BothHandsEmpty()) return;
     StartShriek(ShriekUpMontage);
-    // TODO (combat pass): box overlap above the Knight, destroy AObstacle / call AVoidEnemy::TakeHit.
+
+    // Destroy every obstacle and enemy inside a box above the Knight (size from the config).
+    const AAbyssGameState* GS = GetWorld()->GetGameState<AAbyssGameState>();
+    const UAbyssConfig* C = GS ? GS->Config.Get() : nullptr;
+    const float W = C ? C->ShriekWidth : 500.f;
+    const float H = C ? C->ShriekHeight : 800.f;
+    UAbyssCombatLibrary::DestroyHazardsInBox(this, GetActorLocation() + FVector(0.f, 0.f, H * 0.5f),
+                                             FVector(500.f, W * 0.5f, H * 0.5f));
 }
 
 void AKnightCharacter::ShriekDown()
 {
     if (!IsPlaying() || IsShrieking() || !BothHandsEmpty()) return;
     StartShriek(ShriekDownMontage);
-    // TODO (combat pass): same as ShriekUp, but below the Knight.
+
+    // Destroy every obstacle and enemy inside a box below the Knight (size from the config).
+    const AAbyssGameState* GS = GetWorld()->GetGameState<AAbyssGameState>();
+    const UAbyssConfig* C = GS ? GS->Config.Get() : nullptr;
+    const float W = C ? C->ShriekWidth : 500.f;
+    const float H = C ? C->ShriekHeight : 800.f;
+    UAbyssCombatLibrary::DestroyHazardsInBox(this, GetActorLocation() + FVector(0.f, 0.f, -H * 0.5f),
+                                             FVector(500.f, W * 0.5f, H * 0.5f));
 }
 
 void AKnightCharacter::RestartPressed()
