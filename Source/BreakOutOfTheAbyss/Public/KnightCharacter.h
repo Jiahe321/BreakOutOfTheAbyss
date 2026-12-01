@@ -68,12 +68,15 @@ public:
 protected:
     bool IsPlaying() const;
 
+    // Keeps the Knight AND the companions he holds inside the arena box from the config.
+    void ClampToArena();
+
     void Move(const FInputActionValue& Value);
     void LeftPressed();
     void LeftReleased();
     void RightPressed();
     void RightReleased();
 
-    // FIX: was named Restart(), which overrides APawn::Restart() (called by the engine on possession).
+    // Named RestartPressed (not Restart) so it does not override APawn::Restart().
     void RestartPressed();
 };

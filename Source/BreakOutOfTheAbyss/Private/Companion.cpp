@@ -12,7 +12,7 @@ ACompanion::ACompanion()
     PrimaryActorTick.bCanEverTick = true;
     Collision = CreateDefaultSubobject<USphereComponent>(TEXT("Collision"));
     SetRootComponent(Collision);
-    Collision->SetSphereRadius(40.f);
+    Collision->SetSphereRadius(30.f);   // smaller than before (was 40). Mesh: Sphere at scale 0.6.
     Collision->SetCollisionProfileName(TEXT("OverlapAllDynamic"));
     Collision->SetGenerateOverlapEvents(true);
 
@@ -51,16 +51,25 @@ void ACompanion::Tick(float DeltaSeconds)
         const float Gravity = (GS && GS->Config) ? GS->Config->Gravity : 900.f;
         Velocity.Z -= Gravity * DeltaSeconds;
         FVector Next = GetActorLocation() + Velocity * DeltaSeconds;
-        const float FloorZ = (GS && GS->Config) ? GS->Config->CompanionFloorZ : -430.f;
+
+        const float FloorZ = (GS && GS->Config) ? GS->Config->CompanionFloorZ : -450.f;
         if (Next.Z <= FloorZ)
         {
             Next.Z = FloorZ;
             Velocity.Z = 0.f;
         }
+
+        // The top of the arena is a ceiling: a strong throw bounces off it instead of leaving the screen.
+        const float Ceiling = ((GS && GS->Config) ? GS->Config->ArenaMaxZ : 560.f) - Collision->GetScaledSphereRadius();
+        if (Next.Z >= Ceiling)
+        {
+            Next.Z = Ceiling;
+            Velocity.Z = FMath::Min(Velocity.Z, 0.f);
+        }
         SetActorLocation(Next);
     }
 
-    // FIX: void damage is checked in every state (held AND thrown).
+    // Void damage is checked in every state (held AND thrown).
     if (InvulnTimeLeft <= 0.f && Health > 0)
     {
         TArray<AActor*> Overlaps;
@@ -82,7 +91,7 @@ void ACompanion::AttachToHand(UKnightHandComponent* Hand)
     State = ECompanionState::Held;
     Velocity = FVector::ZeroVector;
     AttachToComponent(Hand, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
-    // FIX: collision stays ON while held, so hazards can still hurt a held companion.
+    // Collision stays ON while held, so hazards can still hurt a held companion.
 }
 
 void ACompanion::Throw(float Speed)

@@ -69,7 +69,7 @@ void AHazardSpawner::SpawnObstacle()
     if (!ObstacleClass || IsGameOver()) return;
 
     const AAbyssGameState* GS = GetAbyssState();
-    const float HalfWidth = (GS && GS->Config) ? GS->Config->ObstacleSpawnHalfWidth : 650.f;
+    const float HalfWidth = (GS && GS->Config) ? GS->Config->ObstacleSpawnHalfWidth : 950.f;
     const float TopZ = (GS && GS->Config) ? GS->Config->SpawnTopZ : 700.f;
     const FVector Location(0.f, FMath::FRandRange(-HalfWidth, HalfWidth), TopZ);
     GetWorld()->SpawnActor<AObstacle>(ObstacleClass, Location, FRotator::ZeroRotator);
@@ -82,9 +82,10 @@ void AHazardSpawner::SpawnEnemy()
     if (!EnemyClass || IsGameOver()) return;
 
     const AAbyssGameState* GS = GetAbyssState();
-    const float SideY = (GS && GS->Config) ? GS->Config->EnemySpawnY : 780.f;
-    const float MinZ = (GS && GS->Config) ? GS->Config->KnightMinZ : -250.f;
-    const float MaxZ = (GS && GS->Config) ? GS->Config->KnightMaxZ : 350.f;
+    const float SideY = (GS && GS->Config) ? GS->Config->EnemySpawnY : 1000.f;
+    // Enemies appear anywhere along the wall, a little away from the floor and ceiling.
+    const float MinZ = (GS && GS->Config) ? GS->Config->ArenaMinZ + 100.f : -360.f;
+    const float MaxZ = (GS && GS->Config) ? GS->Config->ArenaMaxZ - 100.f : 460.f;
     const float SideSign = FMath::RandBool() ? 1.f : -1.f;
     const FVector Location(0.f, SideSign * SideY, FMath::FRandRange(MinZ, MaxZ));
 
