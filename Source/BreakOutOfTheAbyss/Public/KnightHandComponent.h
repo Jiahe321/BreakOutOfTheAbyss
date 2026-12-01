@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include "CoreMinimal.h"
@@ -6,6 +7,7 @@
 #include "KnightHandComponent.generated.h"
 
 class ACompanion;
+class UAnimMontage;
 
 UCLASS(ClassGroup=(Abyss), meta=(BlueprintSpawnableComponent))
 class BREAKOUTOFTHEABYSS_API UKnightHandComponent : public USceneComponent
@@ -33,9 +35,22 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Hand")
     float ChargeTime = 0.f;
 
-    // Draws a red sphere for a moment when the side attack is used (there is no attack animation yet).
+    // Draws a red sphere for a moment when the side attack is used.
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Hand")
     bool bShowAttackDebug = true;
+
+    // Hand animation montages
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Animation")
+    TObjectPtr<UAnimMontage> ThrowMontage;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Animation")
+    TObjectPtr<UAnimMontage> CatchMontage;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Animation")
+    TObjectPtr<UAnimMontage> SlashMontage;
+
+    UFUNCTION(BlueprintCallable, Category="Animation")
+    void PlayHandMontage(UAnimMontage* Montage);
 
     UFUNCTION(BlueprintCallable, Category="Hand")
     void SetCompanion(ACompanion* Companion);

@@ -15,6 +15,8 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Engine/World.h"
 #include "Engine/LocalPlayer.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Animation/AnimMontage.h"
 
 AKnightCharacter::AKnightCharacter()
 {
@@ -29,6 +31,9 @@ AKnightCharacter::AKnightCharacter()
     BodyMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BodyMesh"));
     BodyMesh->SetupAttachment(GetRootComponent());
     BodyMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+    // The skinned tentacle model goes on the inherited Mesh component (visual only).
+    GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
     // Hands are closer to the body now (was +-120, 40).
     LeftHand = CreateDefaultSubobject<UKnightHandComponent>(TEXT("LeftHand"));
@@ -170,9 +175,9 @@ void AKnightCharacter::Move(const FInputActionValue& Value)
     AddMovementInput(FVector(0.f, 0.f, 1.f), Axis.Y);
 }
 
-void AKnightCharacter::LeftPressed()   { if (LeftHand && IsPlaying()) LeftHand->OnKeyPressed(); }
-void AKnightCharacter::LeftReleased()  { if (LeftHand && IsPlaying()) LeftHand->OnKeyReleased(); }
-void AKnightCharacter::RightPressed()  { if (RightHand && IsPlaying()) RightHand->OnKeyPressed(); }
+void AKnightCharacter::LeftPressed() { if (LeftHand && IsPlaying() && !IsShrieking()) LeftHand->OnKeyPressed(); }
+void AKnightCharacter::LeftReleased() { if (LeftHand && IsPlaying()) LeftHand->OnKeyReleased(); }
+void AKnightCharacter::RightPressed() { if (RightHand && IsPlaying() && !IsShrieking()) RightHand->OnKeyPressed(); }
 void AKnightCharacter::RightReleased() { if (RightHand && IsPlaying()) RightHand->OnKeyReleased(); }
 
 void AKnightCharacter::InitHands(ACompanion* Hornet, ACompanion* Lace)
@@ -187,15 +192,29 @@ bool AKnightCharacter::BothHandsEmpty() const
         && (!RightHand || RightHand->State == EKnightHandState::Empty);
 }
 
+bool AKnightCharacter::IsShrieking() const
+{
+    return GetWorld()->GetTimeSeconds() < ShriekEndTime;
+}
+
+void AKnightCharacter::StartShriek(UAnimMontage* Montage)
+{
+    // Both hands stay busy for as long as the animation lasts (0.6 s if no montage is set).
+    const float Duration = Montage ? PlayAnimMontage(Montage) : 0.f;
+    ShriekEndTime = GetWorld()->GetTimeSeconds() + (Duration > 0.f ? Duration : 0.6f);
+}
+
 void AKnightCharacter::ShriekUp()
 {
-    if (!IsPlaying() || !BothHandsEmpty()) return;
+    if (!IsPlaying() || IsShrieking() || !BothHandsEmpty()) return;
+    StartShriek(ShriekUpMontage);
     // TODO (combat pass): box overlap above the Knight, destroy AObstacle / call AVoidEnemy::TakeHit.
 }
 
 void AKnightCharacter::ShriekDown()
 {
-    if (!IsPlaying() || !BothHandsEmpty()) return;
+    if (!IsPlaying() || IsShrieking() || !BothHandsEmpty()) return;
+    StartShriek(ShriekDownMontage);
     // TODO (combat pass): same as ShriekUp, but below the Knight.
 }
 

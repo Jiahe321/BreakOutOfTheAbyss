@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include "CoreMinimal.h"
@@ -8,6 +9,7 @@ class UStaticMeshComponent;
 class UKnightHandComponent;
 class UInputMappingContext;
 class UInputAction;
+class UAnimMontage;
 struct FInputActionValue;
 class ACompanion;
 
@@ -53,6 +55,13 @@ public:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Input")
     TObjectPtr<UInputAction> RestartAction;
 
+    // Shriek animations
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Animation")
+    TObjectPtr<UAnimMontage> ShriekUpMontage;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Animation")
+    TObjectPtr<UAnimMontage> ShriekDownMontage;
+
     UFUNCTION(BlueprintCallable, Category="Knight")
     void InitHands(ACompanion* Hornet, ACompanion* Lace);
 
@@ -64,6 +73,12 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Knight")
     void ShriekDown();
+
+    UFUNCTION(BlueprintCallable, Category="Knight")
+    bool IsShrieking() const;
+
+    UFUNCTION(BlueprintCallable, Category="Knight")
+    void StartShriek(UAnimMontage* Montage);
 
 protected:
     bool IsPlaying() const;
@@ -79,4 +94,7 @@ protected:
 
     // Named RestartPressed (not Restart) so it does not override APawn::Restart().
     void RestartPressed();
+
+    // Shriek timing
+    double ShriekEndTime = -1.0;
 };

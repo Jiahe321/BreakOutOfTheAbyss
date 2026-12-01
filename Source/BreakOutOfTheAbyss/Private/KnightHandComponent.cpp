@@ -6,6 +6,8 @@
 #include "DrawDebugHelpers.h"
 #include "EngineUtils.h"
 #include "Engine/World.h"
+#include "GameFramework/Character.h"
+#include "Animation/AnimMontage.h"
 
 UKnightHandComponent::UKnightHandComponent()
 {
@@ -18,6 +20,13 @@ void UKnightHandComponent::SetCompanion(ACompanion* Companion)
     if (Companion) OwnedCompanion = Companion;   // remember who belongs to this hand
     State = Companion ? EKnightHandState::Holding : EKnightHandState::Empty;
     if (Companion) Companion->AttachToHand(this);
+}
+
+void UKnightHandComponent::PlayHandMontage(UAnimMontage* Montage)
+{
+    // Left and right montages use different slot GROUPS, so one side never interrupts the other.
+    ACharacter* Character = Cast<ACharacter>(GetOwner());
+    if (Character && Montage) Character->PlayAnimMontage(Montage);
 }
 
 void UKnightHandComponent::OnKeyPressed()
@@ -54,6 +63,7 @@ void UKnightHandComponent::OnKeyReleased()
     HeldCompanion->Throw(FMath::Lerp(SpeedMin, SpeedMax, Alpha));
     HeldCompanion = nullptr;
     State = EKnightHandState::Empty;
+    PlayHandMontage(ThrowMontage);
 }
 
 bool UKnightHandComponent::TryCatch()
@@ -73,6 +83,7 @@ bool UKnightHandComponent::TryCatch()
     if (Delta.Size() > Range) return false;
 
     SetCompanion(OwnedCompanion);   // re-attach, State = Holding
+    PlayHandMontage(CatchMontage);
     return true;
 }
 
@@ -84,6 +95,7 @@ void UKnightHandComponent::TrySideAttack(float CurrentTime)
 
     if (CurrentTime - LastAttackTime < Cooldown) return;
     LastAttackTime = CurrentTime;
+    PlayHandMontage(SlashMontage);
 
     // The attack sphere sits just outside the hand (left hand -> left, right hand -> right).
     const float Dir = (Side == EKnightHandSide::Left) ? -1.f : 1.f;
