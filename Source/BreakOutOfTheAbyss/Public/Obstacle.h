@@ -4,13 +4,15 @@
 #include "VoidHazard.h"
 #include "Obstacle.generated.h"
 
-// The three obstacle formations.
+// How an obstacle was placed. Free is the default: a block anywhere across the width.
+// Left / Right / Top are the old wall formations (only used when the spawner's bUseWallFormations is on).
 UENUM(BlueprintType)
 enum class EObstacleFormat : uint8
 {
     Left   UMETA(DisplayName="Left (block attached to the left wall)"),
     Right  UMETA(DisplayName="Right (block attached to the right wall)"),
-    Top    UMETA(DisplayName="Top (bar across the whole width, with a gap)")
+    Top    UMETA(DisplayName="Top (bar across the whole width, with a gap)"),
+    Free   UMETA(DisplayName="Free (block anywhere across the width)")
 };
 
 /**

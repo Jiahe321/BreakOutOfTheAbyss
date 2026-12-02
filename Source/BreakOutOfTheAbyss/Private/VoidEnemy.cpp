@@ -25,7 +25,7 @@ ACompanion* AVoidEnemy::FindChaseTarget(const AAbyssGameState& GS) const
     // Left spawn -> Hornet, right spawn -> Lace (swap with bLeftTargetsHornet).
     const bool bWantsHornet = (bFromLeft == bLeftTargetsHornet);
     ACompanion* Primary = bWantsHornet ? GS.Hornet.Get() : GS.Lace.Get();
-    ACompanion* Other = bWantsHornet ? GS.Lace.Get() : GS.Hornet.Get();
+    ACompanion* Other   = bWantsHornet ? GS.Lace.Get() : GS.Hornet.Get();
 
     if (IsValid(Primary) && Primary->Health > 0) return Primary;
     if (IsValid(Other) && Other->Health > 0) return Other;   // the chosen one is gone: go for the other

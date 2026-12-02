@@ -97,9 +97,9 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Look") bool bFlipSegmentMesh = false;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Look") bool bAddBarbs = true;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Look", meta=(ClampMin="4", ClampMax="30")) int32 NumSegments = 14;
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Look") float TentacleLength = 420.f;
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Look") float BaseRadius = 28.f;
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Look") float TipRadius = 5.f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Look") float TentacleLength = 600.f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Look") float BaseRadius = 38.f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Look") float TipRadius = 7.f;
     // Each cone is a bit longer than its slot so there are no gaps on bends.
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Look") float SegmentOverlap = 1.35f;
 
@@ -121,9 +121,9 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Attack") float CurlTotalAngleDeg = 360.f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Attack") float CurledLengthScale = 0.7f; // coil is shorter than the straight tentacle
     // Longest the tentacle can stretch while striking (Size = 1). It stretches to touch the target if it can.
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Attack") float MaxReach = 780.f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Attack") float MaxReach = 1100.f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Attack") float AimTrackSpeed = 4.f;      // how fast it follows the target while curling
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Attack") float HitRadius = 24.f;         // thickness of the damage zone
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Attack") float HitRadius = 30.f;        // thickness of the damage zone
     // After this many strikes the tentacle pulls back and is destroyed. 0 = never leaves.
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Attack") int32 AttacksBeforeLeaving = 3;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Tentacle|Attack") float LeaveTime = 0.6f;
