@@ -17,6 +17,8 @@
 #include "Engine/LocalPlayer.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Animation/AnimMontage.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundBase.h"
 #include "AbyssCombatLibrary.h"
 
 AKnightCharacter::AKnightCharacter()
@@ -209,6 +211,7 @@ void AKnightCharacter::ShriekUp()
 {
     if (!IsPlaying() || IsShrieking() || !BothHandsEmpty()) return;
     StartShriek(ShriekUpMontage);
+    if (ShriekUpSound) UGameplayStatics::PlaySoundAtLocation(this, ShriekUpSound, GetActorLocation());
 
     // Destroy every obstacle and enemy inside a box above the Knight (size from the config).
     const AAbyssGameState* GS = GetWorld()->GetGameState<AAbyssGameState>();
@@ -216,13 +219,14 @@ void AKnightCharacter::ShriekUp()
     const float W = C ? C->ShriekWidth : 500.f;
     const float H = C ? C->ShriekHeight : 800.f;
     UAbyssCombatLibrary::DestroyHazardsInBox(this, GetActorLocation() + FVector(0.f, 0.f, H * 0.5f),
-                                             FVector(500.f, W * 0.5f, H * 0.5f));
+        FVector(500.f, W * 0.5f, H * 0.5f));
 }
 
 void AKnightCharacter::ShriekDown()
 {
     if (!IsPlaying() || IsShrieking() || !BothHandsEmpty()) return;
     StartShriek(ShriekDownMontage);
+    if (ShriekDownSound) UGameplayStatics::PlaySoundAtLocation(this, ShriekDownSound, GetActorLocation());
 
     // Destroy every obstacle and enemy inside a box below the Knight (size from the config).
     const AAbyssGameState* GS = GetWorld()->GetGameState<AAbyssGameState>();
@@ -230,7 +234,12 @@ void AKnightCharacter::ShriekDown()
     const float W = C ? C->ShriekWidth : 500.f;
     const float H = C ? C->ShriekHeight : 800.f;
     UAbyssCombatLibrary::DestroyHazardsInBox(this, GetActorLocation() + FVector(0.f, 0.f, -H * 0.5f),
-                                             FVector(500.f, W * 0.5f, H * 0.5f));
+        FVector(500.f, W * 0.5f, H * 0.5f));
+}
+
+void AKnightCharacter::PlaySideAttackSound(const FVector& Location)
+{
+    if (SideAttackSound) UGameplayStatics::PlaySoundAtLocation(this, SideAttackSound, Location);
 }
 
 void AKnightCharacter::RestartPressed()

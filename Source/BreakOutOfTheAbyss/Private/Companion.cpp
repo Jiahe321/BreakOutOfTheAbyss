@@ -6,6 +6,8 @@
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundBase.h"
 
 ACompanion::ACompanion()
 {
@@ -122,8 +124,36 @@ void ACompanion::TakeVoidDamage(int32 Amount)
     InvulnTimeLeft = (GS && GS->Config) ? GS->Config->InvulnSeconds : 1.f;
     OnHealthChanged.Broadcast(Health, (GS && GS->Config) ? GS->Config->MaxHealth : 5);
 
+    // Every real hit ends up here (the early return above filters out invulnerable / zero-damage calls).
+    PlayHitSound();
+
     if (Health == 0)
     {
         OnDied.Broadcast(this);
     }
+}
+
+void ACompanion::PlayHitSound()
+{
+    // Collect the slots that actually hold a sound (a slot left empty in the Blueprint is skipped).
+    TArray<int32, TInlineAllocator<8>> Candidates;
+    for (int32 i = 0; i < HitSounds.Num(); ++i)
+    {
+        if (HitSounds[i]) Candidates.Add(i);
+    }
+    if (Candidates.IsEmpty()) return;
+
+    // With 2+ sounds, drop the one we played last time so it never repeats back to back.
+    if (bAvoidRepeatHitSound && Candidates.Num() > 1)
+    {
+        Candidates.Remove(LastHitSoundIndex);
+    }
+
+    const int32 Pick = Candidates[FMath::RandRange(0, Candidates.Num() - 1)];
+    LastHitSoundIndex = Pick;
+
+    const float PitchLo = FMath::Min(HitSoundPitchMin, HitSoundPitchMax);
+    const float PitchHi = FMath::Max(HitSoundPitchMin, HitSoundPitchMax);
+    UGameplayStatics::PlaySoundAtLocation(this, HitSounds[Pick], GetActorLocation(),
+        HitSoundVolume, FMath::FRandRange(PitchLo, PitchHi));
 }
