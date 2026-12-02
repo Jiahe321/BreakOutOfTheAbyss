@@ -14,9 +14,19 @@ class BREAKOUTOFTHEABYSS_API AVoidHazard : public AActor
 public:
     AVoidHazard();
 
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Components")
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
     TObjectPtr<UBoxComponent> Collision;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Hazard")
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hazard")
     int32 Damage = 1;
+
+    // true  = removed after it has actually hurt a companion.
+    // false = stays in the world. Base default is false, so plain hazards (walls, the tentacle base)
+    // are safe. AVoidEnemy (chasers, tentacles) and AObstacle switch it on in their constructors.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hazard")
+    bool bDestroyOnHit = false;
+
+    // Called by the companion right after this hazard dealt damage to it.
+    UFUNCTION(BlueprintCallable, Category = "Hazard")
+    void OnDealtDamage();
 };

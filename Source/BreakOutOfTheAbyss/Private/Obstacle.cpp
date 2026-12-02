@@ -7,6 +7,8 @@
 AObstacle::AObstacle()
 {
     PrimaryActorTick.bCanEverTick = true;
+
+    bDestroyOnHit = true;   // obstacles shatter after hurting a companion
 }
 
 void AObstacle::BeginPlay()

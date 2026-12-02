@@ -92,8 +92,8 @@ void AHazardSpawner::BeginPlay()
         RightWallTop = StartZ;
         FillWall(true);
         FillWall(false);
-        DebugMsg(FString::Printf(TEXT("scrolling walls ON | left segments=%d right segments=%d | speed=%.0f"),
-                     LeftWalls.Num(), RightWalls.Num(), GetWallSpeed()), FColor::Green);
+        //DebugMsg(FString::Printf(TEXT("scrolling walls ON | left segments=%d right segments=%d | speed=%.0f"),
+        //             LeftWalls.Num(), RightWalls.Num(), GetWallSpeed()), FColor::Green);
     }
     else
     {
@@ -372,8 +372,8 @@ AObstacle* AHazardSpawner::SpawnBlock(EObstacleFormat Format, float MinY, float 
     Obstacle->FinishSpawning(Transform);
     AliveObstacles.Add(Obstacle);
     LastObstacle = Obstacle;
-    DebugMsg(FString::Printf(TEXT("obstacle %s  Y=%.0f  width=%.0f  height=%.0f  (falls into view from the top)"),
-                 *UEnum::GetValueAsString(Format), Location.Y, Width, Height), FColor::Cyan);
+    //DebugMsg(FString::Printf(TEXT("obstacle %s  Y=%.0f  width=%.0f  height=%.0f  (falls into view from the top)"),
+    //             *UEnum::GetValueAsString(Format), Location.Y, Width, Height), FColor::Cyan);
     return Obstacle;
 }
 
@@ -440,7 +440,7 @@ AVoidTentacleEnemy* AHazardSpawner::SpawnTentacle(FVector Location, EVoidTentacl
     if (Tentacle)
     {
         AliveTentacles.Add(Tentacle);
-        DebugMsg(FString::Printf(TEXT("tentacle spawned at Y=%.0f Z=%.0f size=%.2f"), Location.Y, Location.Z, Size), FColor::Cyan);
+        //DebugMsg(FString::Printf(TEXT("tentacle spawned at Y=%.0f Z=%.0f size=%.2f"), Location.Y, Location.Z, Size), FColor::Cyan);
     }
     else
     {
@@ -511,8 +511,8 @@ AVoidEnemy* AHazardSpawner::SpawnChaser(bool bFromLeft, float Z)
     if (Enemy)
     {
         AliveChasers.Add(Enemy);
-        DebugMsg(FString::Printf(TEXT("chaser spawned outside the %s wall at Y=%.0f Z=%.0f"),
-                     bFromLeft ? TEXT("left") : TEXT("right"), SpawnY, SpawnZ), FColor::Cyan);
+        //DebugMsg(FString::Printf(TEXT("chaser spawned outside the %s wall at Y=%.0f Z=%.0f"),
+        //             bFromLeft ? TEXT("left") : TEXT("right"), SpawnY, SpawnZ), FColor::Cyan);
     }
     else
     {

@@ -1,4 +1,6 @@
 #include "VoidHazard.h"
+#include "Obstacle.h"
+#include "VoidEnemy.h"
 #include "Components/BoxComponent.h"
 
 AVoidHazard::AVoidHazard()
@@ -13,4 +15,23 @@ AVoidHazard::AVoidHazard()
 
     Collision->SetCollisionProfileName(TEXT("OverlapAllDynamic"));
     Collision->SetGenerateOverlapEvents(true);
+}
+
+void AVoidHazard::OnDealtDamage()
+{
+    if (!bDestroyOnHit) return;
+
+    // Use each type's own "remove" so it keeps its effect.
+    if (AVoidEnemy* Enemy = Cast<AVoidEnemy>(this))
+    {
+        Enemy->TakeHit();          // chaser: Destroy. tentacle: retract animation, then Destroy.
+    }
+    else if (AObstacle* Obstacle = Cast<AObstacle>(this))
+    {
+        Obstacle->Shatter();
+    }
+    else
+    {
+        Destroy();
+    }
 }

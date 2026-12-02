@@ -76,9 +76,16 @@ void ACompanion::Tick(float DeltaSeconds)
         Collision->GetOverlappingActors(Overlaps, AVoidHazard::StaticClass());
         for (AActor* Actor : Overlaps)
         {
-            if (const AVoidHazard* Hazard = Cast<AVoidHazard>(Actor))
+            if (AVoidHazard* Hazard = Cast<AVoidHazard>(Actor))
             {
+                const int32 HealthBefore = Health;
                 TakeVoidDamage(Hazard->Damage);
+
+                // Only a hazard that really hurt us is removed (walls and the base opt out via bDestroyOnHit).
+                if (Health < HealthBefore)
+                {
+                    Hazard->OnDealtDamage();
+                }
                 break;
             }
         }
