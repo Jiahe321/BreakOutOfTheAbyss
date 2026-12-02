@@ -53,7 +53,7 @@ AKnightCharacter::AKnightCharacter()
     MoveComp->DefaultLandMovementMode = MOVE_Flying;
     MoveComp->SetMovementMode(MOVE_Flying);
     MoveComp->GravityScale = 0.f;
-    MoveComp->MaxFlySpeed = 700.f;
+    MoveComp->MaxFlySpeed = 1000.f;
     MoveComp->BrakingDecelerationFlying = 3500.f;
     MoveComp->SetPlaneConstraintEnabled(true);
     MoveComp->SetPlaneConstraintNormal(FVector(1.f, 0.f, 0.f));
