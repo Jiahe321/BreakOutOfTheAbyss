@@ -102,12 +102,12 @@ void UKnightHandComponent::TrySideAttack(float CurrentTime)
     FVector Center = GetComponentLocation() + FVector(0.f, Dir * Radius * 0.5f, 0.f);
     Center.X = 0.f;
 
-#if ENABLE_DRAW_DEBUG
-    if (bShowAttackDebug)
-    {
-        DrawDebugSphere(GetWorld(), Center, Radius, 16, FColor::Red, false, 0.15f);
-    }
-#endif
+//#if ENABLE_DRAW_DEBUG
+//    if (bShowAttackDebug)
+//    {
+//        DrawDebugSphere(GetWorld(), Center, Radius, 16, FColor::Red, false, 0.15f);
+//    }
+//#endif
 
     // Collect first, then hit: hitting may destroy actors.
     TArray<AVoidEnemy*> Hits;

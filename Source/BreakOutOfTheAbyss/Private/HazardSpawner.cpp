@@ -13,11 +13,12 @@ AHazardSpawner::AHazardSpawner()
 
 void AHazardSpawner::DebugMsg(const FString& Text, const FColor& Color) const
 {
-    UE_LOG(LogTemp, Log, TEXT("HazardSpawner: %s"), *Text);
-    if (bDebugMessages && GEngine)
-    {
-        GEngine->AddOnScreenDebugMessage(-1, 8.f, Color, FString::Printf(TEXT("HazardSpawner: %s"), *Text));
-    }
+    // [DEBUG OFF] Body commented out. The empty function is kept so the declaration in the header still links.
+    //UE_LOG(LogTemp, Log, TEXT("HazardSpawner: %s"), *Text);
+    //if (bDebugMessages && GEngine)
+    //{
+    //    GEngine->AddOnScreenDebugMessage(-1, 8.f, Color, FString::Printf(TEXT("HazardSpawner: %s"), *Text));
+    //}
 }
 
 // ------------------------------------------------------------------ helpers
@@ -73,15 +74,16 @@ void AHazardSpawner::BeginPlay()
     Super::BeginPlay();
 
     // Report what the spawner sees. Red = something must be fixed in the editor.
-    const AAbyssGameState* GS = GetAbyssState();
-    const bool bAllOk = GS && GS->Config && ObstacleClass && ChaserClass && TentacleClass;
-    DebugMsg(FString::Printf(TEXT("started | Obstacle=%s Chaser=%s Tentacle=%s | GameState=%s | Config=%s"),
-                 ObstacleClass ? *ObstacleClass->GetName() : TEXT("NOT SET"),
-                 ChaserClass ? *ChaserClass->GetName() : TEXT("NOT SET"),
-                 TentacleClass ? *TentacleClass->GetName() : TEXT("NOT SET"),
-                 GS ? TEXT("AbyssGameState OK") : TEXT("WRONG (set World Settings > GameMode Override = BP_AbyssGameMode)"),
-                 (GS && GS->Config) ? TEXT("OK") : TEXT("MISSING (set Config in BP_AbyssGameMode)")),
-             bAllOk ? FColor::Green : FColor::Red);
+    // (GS and bAllOk were only used by this message, so they are commented out with it.)
+    //const AAbyssGameState* GS = GetAbyssState();
+    //const bool bAllOk = GS && GS->Config && ObstacleClass && ChaserClass && TentacleClass;
+    //DebugMsg(FString::Printf(TEXT("started | Obstacle=%s Chaser=%s Tentacle=%s | GameState=%s | Config=%s"),
+    //             ObstacleClass ? *ObstacleClass->GetName() : TEXT("NOT SET"),
+    //             ChaserClass ? *ChaserClass->GetName() : TEXT("NOT SET"),
+    //             TentacleClass ? *TentacleClass->GetName() : TEXT("NOT SET"),
+    //             GS ? TEXT("AbyssGameState OK") : TEXT("WRONG (set World Settings > GameMode Override = BP_AbyssGameMode)"),
+    //             (GS && GS->Config) ? TEXT("OK") : TEXT("MISSING (set Config in BP_AbyssGameMode)")),
+    //         bAllOk ? FColor::Green : FColor::Red);
 
     // Scrolling walls: build the first segments (below the screen up to above the top), then Tick moves them.
     if (WallClass)
@@ -95,11 +97,11 @@ void AHazardSpawner::BeginPlay()
         //DebugMsg(FString::Printf(TEXT("scrolling walls ON | left segments=%d right segments=%d | speed=%.0f"),
         //             LeftWalls.Num(), RightWalls.Num(), GetWallSpeed()), FColor::Green);
     }
-    else
-    {
-        DebugMsg(TEXT("Wall Class is not set: the walls stay STATIC (set it to BP_VoidWall and delete the static walls from the level to scroll them)"),
-                 FColor::Yellow);
-    }
+    //else
+    //{
+    //    DebugMsg(TEXT("Wall Class is not set: the walls stay STATIC (set it to BP_VoidWall and delete the static walls from the level to scroll them)"),
+    //             FColor::Yellow);
+    //}
 
     FTimerManager& TM = GetWorld()->GetTimerManager();
     if (ObstacleClass)
@@ -214,7 +216,7 @@ void AHazardSpawner::FillWall(bool bLeft)
             WallClass, Transform, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
         if (!Wall)
         {
-            DebugMsg(TEXT("wall segment spawn FAILED (is BP_VoidWall's parent class VoidHazard?)"), FColor::Red);
+            //DebugMsg(TEXT("wall segment spawn FAILED (is BP_VoidWall's parent class VoidHazard?)"), FColor::Red);
             return;
         }
         Wall->FinishSpawning(Transform);
@@ -363,7 +365,7 @@ AObstacle* AHazardSpawner::SpawnBlock(EObstacleFormat Format, float MinY, float 
         ObstacleClass, Transform, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
     if (!Obstacle)
     {
-        DebugMsg(TEXT("obstacle spawn FAILED (is BP_Obstacle's parent class Obstacle?)"), FColor::Red);
+        //DebugMsg(TEXT("obstacle spawn FAILED (is BP_Obstacle's parent class Obstacle?)"), FColor::Red);
         return nullptr;
     }
 
@@ -442,10 +444,10 @@ AVoidTentacleEnemy* AHazardSpawner::SpawnTentacle(FVector Location, EVoidTentacl
         AliveTentacles.Add(Tentacle);
         //DebugMsg(FString::Printf(TEXT("tentacle spawned at Y=%.0f Z=%.0f size=%.2f"), Location.Y, Location.Z, Size), FColor::Cyan);
     }
-    else
-    {
-        DebugMsg(TEXT("tentacle spawn FAILED"), FColor::Red);
-    }
+    //else
+    //{
+    //    DebugMsg(TEXT("tentacle spawn FAILED"), FColor::Red);
+    //}
     return Tentacle;
 }
 
@@ -514,10 +516,10 @@ AVoidEnemy* AHazardSpawner::SpawnChaser(bool bFromLeft, float Z)
         //DebugMsg(FString::Printf(TEXT("chaser spawned outside the %s wall at Y=%.0f Z=%.0f"),
         //             bFromLeft ? TEXT("left") : TEXT("right"), SpawnY, SpawnZ), FColor::Cyan);
     }
-    else
-    {
-        DebugMsg(TEXT("chaser spawn FAILED"), FColor::Red);
-    }
+    //else
+    //{
+    //    DebugMsg(TEXT("chaser spawn FAILED"), FColor::Red);
+    //}
     return Enemy;
 }
 
